@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Gift Radar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;color:#f3eefe;background:#07040d;min-height:100vh;padding:16px 16px 110px;overflow-x:hidden}
+.orb{position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(80px);opacity:.45;z-index:-1;animation:drift 12s ease-in-out infinite alternate}
+.a{background:#7c3aed;top:-90px;left:-90px}.b{background:#c026d3;bottom:-90px;right:-100px;animation-delay:-6s}
+@keyframes drift{to{transform:translate(50px,40px) scale(1.15)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+h1{font-size:30px;background:linear-gradient(90deg,#fff,#c084fc,#fff);background-size:200%;-webkit-background-clip:text;color:transparent;animation:shine 5s linear infinite;margin-bottom:14px}
+@keyframes shine{to{background-position:-200%}}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 45%,rgba(124,58,237,.12));border:1px solid rgba(192,132,252,.25);border-radius:22px;padding:16px;margin-bottom:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.45);animation:up .5s both}
+.card:nth-of-type(2){animation-delay:.08s}.card:nth-of-type(3){animation-delay:.16s}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#b69ce0;margin-bottom:10px}
+.tabs{display:flex;position:relative;background:#140c22;border-radius:16px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;background:none;border:0;color:#cdbbef;padding:11px;font-size:15px;z-index:1}
+.slider{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:13px;background:linear-gradient(135deg,#6d28d9,#a21caf);box-shadow:0 4px 18px rgba(147,51,234,.6);transition:transform .4s cubic-bezier(.3,1.2,.4,1)}
+.page{display:none}.page.on{display:block;animation:up .4s both}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:230px;overflow:auto}
+.chip{border:1px solid rgba(192,132,252,.3);background:rgba(20,12,34,.7);color:#e9ddff;border-radius:99px;padding:8px 13px;font-size:13px;transition:all .25s}
+.chip.on{background:linear-gradient(135deg,#7c3aed,#c026d3);border-color:transparent;box-shadow:0 0 16px rgba(168,85,247,.6);transform:scale(1.04)}
+input{width:100%;background:rgba(10,6,18,.75);border:1px solid rgba(192,132,252,.25);border-radius:13px;color:#fff;padding:12px;font-size:15px;margin-bottom:9px;outline:0;transition:border .25s,box-shadow .25s}
+input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.3)}
+.main{width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),linear-gradient(135deg,#6d28d9,#c026d3);box-shadow:0 8px 26px rgba(147,51,234,.5);transition:transform .2s}
+.main:active,.chip:active{transform:scale(.96)}
+.fixed{position:fixed;left:16px;right:16px;bottom:16px;width:calc(100% - 32px);transition:transform .4s,opacity .4s}
+.hide{transform:translateY(90px);opacity:0}
+.row{display:flex;justify-content:space-between;align-items:center}
+.switch{width:52px;height:30px;border-radius:99px;background:#2a1d42;position:relative;border:0;transition:background .3s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s}
+.switch.on{background:#9333ea}.switch.on::after{transform:translateX(22px)}
+.big{font-size:22px;font-weight:700;margin-bottom:6px}
+p{color:#bfaee0;font-size:14px;line-height:1.5;margin-bottom:12px}
+
+/* глянец */
+body{background:#020104}
+.orb{opacity:.22}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 38%,rgba(0,0,0,.55) 39%,rgba(46,16,101,.35) 100%),#08050f;border-color:rgba(168,85,247,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -12px 28px rgba(109,40,217,.16),0 14px 34px rgba(0,0,0,.8)}
+.card::after,.main::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-20deg);animation:gloss 6s ease-in-out infinite;pointer-events:none}
+@keyframes gloss{0%,55%{left:-60%}85%,100%{left:140%}}
+.tabs{background:#07040d;border:1px solid rgba(168,85,247,.22);box-shadow:inset 0 3px 10px #000}
+.slider,.chip.on,.switch.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 49%,transparent 50%),linear-gradient(135deg,#3b0a82,#701a9e)}
+.main{overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 49%,rgba(0,0,0,.18) 50%,transparent),linear-gradient(135deg,#3b0a82,#86198f);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 26px rgba(107,33,168,.55)}
+.main.fixed{position:fixed}
+.chip{background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 50%),#0a0613}
+input{background:#030206;box-shadow:inset 0 3px 9px #000}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+<h1>Gift Radar</h1>
+<div class="tabs"><div class="slider" id="slider"></div>
+  <button data-tab="0">Фильтры</button><button data-tab="1">Подписка</button></div>
+
+<section class="page on">
+  <div class="card"><h2>Коллекции (пусто = все)</h2><div class="chips" id="chips"></div></div>
+  <div class="card"><h2>Параметры (через запятую)</h2>
+    <input id="model" placeholder="Модель">
+    <input id="backdrop" placeholder="Фон, например Black">
+    <input id="symbol" placeholder="Узор">
+    <input id="max_number" inputmode="numeric" placeholder="Номер не больше, например 1000"></div>
+  <div class="card row"><span>Уведомления</span><button class="switch on" id="notify"></button></div>
+</section>
+
+<section class="page">
+  <div class="card"><h2>Статус</h2><div class="big" id="status">Загрузка…</div><p id="info"></p>
+    <button class="main" id="pay">Оплатить</button></div>
+</section>
+
+<button class="main fixed" id="save">Сохранить</button>
+
+<script>
+// Вне Telegram (просмотр файла) подставляем пустышку, чтобы страница не падала
+const tg = window.Telegram?.WebApp || {ready() {}, expand() {}, sendData() {}, openTelegramLink(u) { location.href = u; }};
+const $ = id => document.getElementById(id);
+tg.ready(); tg.expand();
+try { tg.setHeaderColor('#07040d'); tg.setBackgroundColor('#07040d'); } catch (e) {}
+const chosen = new Set();
+let me = null;
+
+function renderStatus() {
+  $('status').textContent = me.active
+    ? 'Активна до ' + new Date(me.until * 1000).toLocaleDateString('ru-RU') : 'Нет подписки';
+  $('info').textContent = `${me.price} звёзд за ${me.days} дней. Отправьте @${me.owner} подарки на эту сумму, доступ откроется сам.`
+    + (me.credit ? ` Уже зачтено: ${me.credit}.` : '');
+  $('pay').textContent = `⭐ Оплатить ${me.price} звёзд`;
+}
+
+function load() {
+  try { me = JSON.parse(new URLSearchParams(location.search).get('s')); } catch (e) {}
+  const preview = !me;
+  if (preview) me = {until: 0, credit: 0, paused: false, filters: {}, price: 150, days: 30,
+    owner: 'ludomanexe', collections: ['PlushPepe', 'DurovsCap', 'PreciousPeach', 'SwissWatch', 'ScaredCat', 'ToyBear', 'SnoopDogg', 'SnoopCigar', 'LootBag', 'SignetRing', 'LolPop', 'BDayCandle', 'DeskCalendar', 'JesterHat', 'HomemadeCake', 'SantaHat', 'LunarSnake', 'CookieHeart', 'JackInTheBox', 'WinterWreath', 'XmasStocking', 'ChillFlame', 'LibertyFigure', 'VintageCigar', 'AstralShard', 'IonGem', 'HeartLocket', 'NekoHelmet', 'DiamondRing', 'LovePotion']};
+  me.active = me.until * 1000 > Date.now();
+  const f = me.filters;
+  (f.collections || []).forEach(c => chosen.add(c));
+  $('chips').replaceChildren(...me.collections.map(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (chosen.has(c) ? ' on' : '');
+    b.textContent = c.replace(/([a-z])([A-Z])/g, '$1 $2');
+    b.onclick = () => {
+      chosen.has(c) ? chosen.delete(c) : chosen.add(c);
+      b.classList.toggle('on');
+      tg.HapticFeedback?.selectionChanged();
+    };
+    return b;
+  }));
+  ['model', 'backdrop', 'symbol', 'max_number'].forEach(k => $(k).value = f[k] || '');
+  $('notify').classList.toggle('on', !me.paused);
+  renderStatus();
+  if (preview) { $('save').textContent = 'Откройте через бота'; me = null; }
+}
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  const i = +b.dataset.tab;
+  $('slider').style.transform = `translateX(${i * 100}%)`;
+  document.querySelectorAll('.page').forEach((p, n) => p.classList.toggle('on', n === i));
+  $('save').classList.toggle('hide', i === 1);
+});
+
+$('notify').onclick = () => $('notify').classList.toggle('on');
+$('pay').onclick = () => me && tg.openTelegramLink('https://t.me/' + me.owner);
+$('save').onclick = () => {
+  if (!me) return;
+  tg.sendData(JSON.stringify({
+    collections: [...chosen], model: $('model').value, backdrop: $('backdrop').value,
+    symbol: $('symbol').value, max_number: $('max_number').value,
+    paused: !$('notify').classList.contains('on')
+  }));
+};
+load();
+</script>
+</body>
+</html>
